@@ -1,0 +1,24 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
+
+test:
+  image: ghcr.io/homebrew/brew:latest
+  interruptible: true
+  timeout: 30m
+  variables:
+    FORMULA: git-remote-syncfolder/tap/git-remote-syncfolder
+    # Otherwise install auto-updates every tap, the checkout included.
+    HOMEBREW_NO_AUTO_UPDATE: "1"
+  script:
+    # Use the checkout as the tap, like Homebrew's setup-homebrew action; brew runs git in it.
+    - git config --global --add safe.directory '*'
+    - TAPS="$(brew --repository)/Library/Taps/git-remote-syncfolder"
+    - mkdir -p "$TAPS"
+    - ln -s "$CI_PROJECT_DIR" "$TAPS/homebrew-tap"
+    - brew trust git-remote-syncfolder/tap
+    - brew style git-remote-syncfolder/tap
+    - brew audit --strict --online "$FORMULA"
+    - brew install --build-from-source "$FORMULA"
+    - brew test "$FORMULA"
