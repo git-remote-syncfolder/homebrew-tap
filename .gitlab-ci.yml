@@ -11,9 +11,10 @@ test:
     FORMULA: git-remote-syncfolder/tap/git-remote-syncfolder
     # Otherwise install auto-updates every tap, the checkout included.
     HOMEBREW_NO_AUTO_UPDATE: "1"
+    # Check out owned by the image's user with a normal umask; brew rejects world-writable formulae.
+    FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
   script:
-    # Use the checkout as the tap, like Homebrew's setup-homebrew action; brew runs git in it.
-    - git config --global --add safe.directory '*'
+    # Use the checkout as the tap, like Homebrew's setup-homebrew action.
     - TAPS="$(brew --repository)/Library/Taps/git-remote-syncfolder"
     - mkdir -p "$TAPS"
     - ln -s "$CI_PROJECT_DIR" "$TAPS/homebrew-tap"

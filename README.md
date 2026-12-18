@@ -2,7 +2,9 @@
 
 Homebrew tap for [git-remote-syncfolder](https://gitlab.com/git-remote-syncfolder/git-remote-syncfolder).
 
-    brew install git-remote-syncfolder/tap/git-remote-syncfolder
+```sh
+brew install git-remote-syncfolder/tap/git-remote-syncfolder
+```
 
 ## GitLab and GitHub
 
@@ -12,7 +14,9 @@ because Homebrew resolves the short tap name `git-remote-syncfolder/tap` to GitH
 
 To use GitLab directly instead, tap it with its URL before installing:
 
-    brew tap git-remote-syncfolder/tap https://gitlab.com/git-remote-syncfolder/homebrew-tap
+```sh
+brew tap git-remote-syncfolder/tap https://gitlab.com/git-remote-syncfolder/homebrew-tap
+```
 
 ## Update the formula
 
@@ -20,4 +24,6 @@ Pin a commit of `main` whose pipeline passed; `version` is its Go pseudo-version
 leading `v`. Print both lines for `Formula/git-remote-syncfolder.rb` (replace `main` with a commit
 hash to pin that commit):
 
-    GOPROXY=direct go list -m -f 'revision: "{{.Origin.Hash}}"{{"\n"}}version "{{slice .Version 1}}"' gitlab.com/git-remote-syncfolder/git-remote-syncfolder@main
+```sh
+GOPROXY=direct go list -m -f 'revision: "{{.Origin.Hash}}"{{"\n"}}version "{{slice .Version 1}}"' gitlab.com/git-remote-syncfolder/git-remote-syncfolder@main
+```
