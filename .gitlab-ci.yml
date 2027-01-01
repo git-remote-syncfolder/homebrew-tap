@@ -4,6 +4,8 @@ workflow:
     - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"
 
 test:
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
   image: ghcr.io/homebrew/brew:latest
   interruptible: true
   timeout: 30m
@@ -13,13 +15,32 @@ test:
     HOMEBREW_NO_AUTO_UPDATE: "1"
     # Check out owned by the image's user with a normal umask; brew rejects world-writable formulae.
     FF_DISABLE_UMASK_FOR_DOCKER_EXECUTOR: "true"
-  script:
+  before_script:
     # Use the checkout as the tap, like Homebrew's setup-homebrew action.
     - TAPS="$(brew --repository)/Library/Taps/git-remote-syncfolder"
     - mkdir -p "$TAPS"
     - ln -s "$CI_PROJECT_DIR" "$TAPS/homebrew-tap"
     - brew trust git-remote-syncfolder/tap
+  script:
     - brew style git-remote-syncfolder/tap
     - brew audit --strict --online "$FORMULA"
     - brew install --build-from-source "$FORMULA"
     - brew test "$FORMULA"
+
+# Pins the newest commit of git-remote-syncfolder whose pipeline passed, if the formula's tests pass.
+update:
+  extends: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  interruptible: false
+  script:
+    - REVISION="$(curl -fsS "$CI_API_V4_URL/projects/git-remote-syncfolder%2Fgit-remote-syncfolder/pipelines?ref=main&status=success&per_page=1" | jq -er '.[0].sha')"
+    - if grep -q "$REVISION" Formula/git-remote-syncfolder.rb; then echo "Already pinned"; exit 0; fi
+    - brew install go
+    - VERSION="$(GOPROXY=direct go list -m -f '{{slice .Version 1}}' "gitlab.com/git-remote-syncfolder/git-remote-syncfolder@$REVISION")"
+    # Refuses to downgrade.
+    - brew bump-formula-pr --write-only --no-audit --revision="$REVISION" --version="$VERSION" "$FORMULA"
+    - !reference [test, script]
+    - git -c user.name="homebrew-tap CI" -c user.email="ci@homebrew-tap.invalid" commit --all --message "Pin ${REVISION:0:8}"
+    # A job token's push starts no pipeline.
+    - git push "https://gitlab-ci-token:$CI_JOB_TOKEN@$CI_SERVER_HOST/$CI_PROJECT_PATH.git" "HEAD:$CI_COMMIT_BRANCH"

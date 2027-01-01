@@ -20,10 +20,8 @@ brew tap git-remote-syncfolder/tap https://gitlab.com/git-remote-syncfolder/home
 
 ## Update the formula
 
-Pin a commit of `main` whose pipeline passed; `version` is its Go pseudo-version without the
-leading `v`. Print both lines for `Formula/git-remote-syncfolder.rb` (replace `main` with a commit
-hash to pin that commit):
+A daily pipeline schedule pins the newest commit of `main` whose pipeline passed, tests the formula
+and pushes it. To update right away, run the schedule by hand.
 
-```sh
-GOPROXY=direct go list -m -f 'revision: "{{.Origin.Hash}}"{{"\n"}}version "{{slice .Version 1}}"' gitlab.com/git-remote-syncfolder/git-remote-syncfolder@main
-```
+This needs a schedule on `main` (Build > Pipeline schedules) owned by a user who may push there, and
+"Allow Git push requests to the repository" (Settings > CI/CD > Job token permissions).
