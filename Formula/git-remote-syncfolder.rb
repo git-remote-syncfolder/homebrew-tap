@@ -2,8 +2,8 @@ class GitRemoteSyncfolder < Formula
   desc "Use a synced folder as a Git remote"
   homepage "https://gitlab.com/git-remote-syncfolder/git-remote-syncfolder"
   url "https://gitlab.com/git-remote-syncfolder/git-remote-syncfolder.git",
-      revision: "e4951e9741c578709122a05e893dd89ee993ec03"
-  version "0.0.0-20270101133127-e4951e9741c5"
+      revision: "468d446a3372ab472f9846349e87cfd902c03153"
+  version "0.0.0-20270101215513-468d446a3372"
   license "MIT"
   head "https://gitlab.com/git-remote-syncfolder/git-remote-syncfolder.git", branch: "main"
 
